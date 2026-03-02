@@ -1,5 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Recipe
+from django.conf import settings
+import os,shutil
 
 def recipes(request):
     if request.method == 'POST':
@@ -8,11 +10,21 @@ def recipes(request):
         recipe_name = data.get('recipe_name')
         recipe_description = data.get('recipe_description')
 
+
+        default_path = os.path.join(settings.MEDIA_ROOT, 'recipe', recipe_image.name)
+
+        # Déplacer l'image dans le bon dossier
+        new_path = os.path.join(settings.MEDIA_ROOT, 'recipe', 'custom_folder', recipe_image.name)
+
+        if os.path.exists(default_path):
+            shutil.move(default_path, new_path)
+        
         Recipe.objects.create(
             recipe_image=recipe_image,
             recipe_name=recipe_name,
             recipe_description=recipe_description,
         )
+
         return redirect('/')
 
     queryset = Recipe.objects.all()
@@ -20,7 +32,7 @@ def recipes(request):
         queryset = queryset.filter(recipe_name__icontains=request.GET.get('search'))
 
     context = {'recipes': queryset}
-    return render(request, 'recipes.html', context)
+    return render(request, 'recipe/recipes.html', context)
 
 
 def delete_recipe(request, id):
@@ -45,4 +57,4 @@ def update_recipe(request, id):
         return redirect('/')
 
     context = {'recipe': recipe}
-    return render(request, 'update_recipe.html', context)
+    return render(request, 'recipe/update_recipe.html', context)
